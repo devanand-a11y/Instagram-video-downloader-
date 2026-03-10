@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Instagram Downloader · Reels & Videos</title>
+    <style>
+        /* clean & mobile-first */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+            padding: 24px 20px 28px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: #121212;
+            margin-bottom: 6px;
+        }
+        .subhead {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 22px;
+            font-weight: 400;
+            border-left: 4px solid #0a7cff;
+            padding-left: 14px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .input-group input {
+            flex: 1;
+            min-width: 0;
+            height: 52px;
+            border: 1.5px solid #ddd;
+            border-radius: 60px;
+            padding: 0 18px;
+            font-size: 1rem;
+            background: white;
+            transition: border 0.15s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #0a7cff;
+            box-shadow: 0 0 0 3px rgba(10,124,255,0.15);
+        }
+        .input-group button {
+            flex-shrink: 0;
+            height: 52px;
+            background: #0a7cff;
+            border: none;
+            border-radius: 60px;
+            padding: 0 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 6px 14px rgba(10,124,255,0.3);
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+        .input-group button:active {
+            transform: scale(0.97);
+            background: #0066d9;
+        }
+        .input-group button:disabled {
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+            pointer-events: none;
+        }
+        .preview-area {
+            background: #f2f2f6;
+            border-radius: 32px;
+            padding: 20px;
+            margin: 18px 0 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 220px;
+            border: 1px dashed #c5c5c5;
+        }
+        .preview-area video,
+        .preview-area img {
+            max-width: 100%;
+            max-height: 380px;
+            width: auto;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            object-fit: contain;
+            background: #000;
+        }
+        .preview-area video {
+            width: 100%;
+            background: black;
+        }
+        .placeholder-note {
+            color: #888;
+            font-weight: 400;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .placeholder-note span {
+            font-size: 2.5rem;
+            opacity: 0.5;
+        }
+        .error-message {
+            background: #ffeeee;
+            color: #b00020;
+            padding: 14px 18px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            margin: 12px 0 6px;
+            border: 1px solid #ffb3b3;
+            text-align: center;
+            font-weight: 500;
+        }
+        .download-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 10px 0 20px;
+        }
+        .btn-download {
+            background: #1e1e1e;
+            border: none;
+            border-radius: 60px;
+            height: 56px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+            transition: 0.15s;
+            width: 100%;
+        }
+        .btn-download:active {
+            transform: scale(0.98);
+            background: #2e2e2e;
+        }
+        .btn-download:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .ad-container {
+            margin-top: 20px;
+            padding: 12px 8px;
+            background: #f0f2f5;
+            border-radius: 24px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #606770;
+            border: 1px solid #dddfe2;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .ad-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+        .ad-box {
+            background: white;
+            width: 100%;
+            border-radius: 18px;
+            padding: 12px;
+            color: #1e1e1e;
+            border: 1px solid #ced0d4;
+            box-shadow: inset 0 1px 3px #0000000d;
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            color: #aaa;
+            text-align: center;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Instagram Video Downloader</h1>
+        <div class="subhead">Download Instagram Reels, Videos and Images for Free</div>
+
+        <!-- horizontal input (mobile side-by-side) -->
+        <div class="input-group">
+            <input type="url" id="instaUrlInput" placeholder="Paste Instagram link... (reel/post/photo)">
+            <button id="fetchBtn">Fetch</button>
+        </div>
+
+        <!-- preview area -->
+        <div class="preview-area" id="previewContainer">
+            <div class="placeholder-note">
+                <span>📸</span>
+                <span>Preview will appear here</span>
+            </div>
+        </div>
+
+        <!-- download button (hidden until media ready) -->
+        <div class="download-section" id="downloadSection" style="display: none;">
+            <button class="btn-download" id="downloadBtn">⬇️ Download Media</button>
+        </div>
+
+        <!-- error message -->
+        <div id="errorMsg" class="error-message" style="display: none;"></div>
+
+        <!-- banner ad container (static, below results) -->
+        <div class="ad-container" id="bannerAdContainer">
+            <div class="ad-label">—— ADVERTISEMENT ——</div>
+            <div class="ad-box" id="bannerAdContent">
+                <span style="opacity:0.7;">🚀 Your banner could be here</span>
+            </div>
+        </div>
+        <div class="footer-note">✨ just paste & download — no login</div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- DOM elements ----------
+            const urlInput = document.getElementById('instaUrlInput');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const previewContainer = document.getElementById('previewContainer');
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const errorDiv = document.getElementById('errorMsg');
+
+            // state
+            let currentMediaUrl = null;
+            let currentMediaType = null; // 'video' or 'image'
+            let quge5Triggered = false;   // popunder once per session
+
+            // ---------- helper functions ----------
+            function showError(text) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerText = text || 'Unable to fetch Instagram media.';
+                previewContainer.innerHTML = `<div class="placeholder-note"><span>⚠️</span><span>${errorDiv.innerText}</span></div>`;
+                downloadSection.style.display = 'none';
+                currentMediaUrl = null;
+            }
+
+            function clearError() {
+                errorDiv.style.display = 'none';
+            }
+
+            function setPlaceholder() {
+                previewContainer.innerHTML = `<div class="placeholder-note"><span>📸</span><span>Preview will appear here</span></div>`;
+            }
+
+            // extract media URL from API response (multiple possible fields)
+            function extractMediaUrl(data) {
+                if (!data || typeof data !== 'object') return null;
+                const candidates = [
+                    data.url,
+                    data.video_url,
+                    data.media,
+                    data.data?.[0]?.url,
+                    data.data?.[0]?.video_url,
+                    data.medias?.[0]?.url
+                ];
+                for (let val of candidates) {
+                    if (val && typeof val === 'string' && (val.startsWith('http://') || val.startsWith('https://'))) {
+                        return val;
+                    }
+                }
+                return null;
+            }
+
+            function guessMediaTypeFromUrl(mediaUrl) {
+                const lower = mediaUrl.toLowerCase();
+                if (lower.includes('.mp4') || lower.includes('/video/') || lower.includes('.mov') || lower.includes('.m4v')) {
+                    return 'video';
+                }
+                return 'image';
+            }
+
+            function generateFileName(ext = 'mp4') {
+                return `instagram_${Date.now()}.${ext}`;
+            }
+
+            // download with blob attempt + fallback (no new tab)
+            async function downloadMedia(mediaUrl, type) {
+                if (!mediaUrl) return;
+                const ext = type === 'video' ? 'mp4' : 'jpg';
+                const fileName = generateFileName(ext);
+
+                // blob method
+                try {
+                    const response = await fetch(mediaUrl, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = blobUrl;
+                        a.download = fileName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(blobUrl);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Blob download failed, using fallback', e);
+                }
+
+                // fallback anchor (same tab)
+                try {
+                    const anchor = document.createElement('a');
+                    anchor.href = mediaUrl;
+                    anchor.download = fileName;
+                    anchor.target = '_self';
+                    anchor.rel = 'noopener noreferrer';
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    document.body.removeChild(anchor);
+                } catch (e) {
+                    console.error('Fallback download failed', e);
+                    alert('Direct download failed. You may right-click and save the media manually.');
+                }
+            }
+
+            // popunder (once per session)
+            function triggerQuge5Once() {
+                if (quge5Triggered) return;
+                quge5Triggered = true;
+                try {
+                    const script = document.createElement('script');
+                    script.src = 'https://quge5.com/88/tag.min.js';
+                    script.setAttribute('data-zone', '200650');
+                    script.async = true;
+                    script.setAttribute('data-cfasync', 'false');
+                    document.body.appendChild(script);
+                } catch (e) {
+                    console.warn('quge5 popunder failed', e);
+                }
+            }
+
+            // omg10 ad – load on every download click
+            function loadOmg10Ad() {
+                try {
+                    const script = document.createElement('script');
+                    script.src = 'https://omg10.com/4/10370013';
+                    script.async = true;
+                    script.setAttribute('data-cfasync', 'false');
+                    document.body.appendChild(script);
+                } catch (e) {
+                    console.warn('omg10 ad failed', e);
+                }
+            }
+
+            // ---------- fetch button logic ----------
+            fetchBtn.addEventListener('click', async function() {
+                const link = urlInput.value.trim();
+                if (!link) {
+                    showError('Please paste an Instagram link.');
+                    return;
+                }
+                if (!link.includes('instagram.com/') && !link.includes('instagr.am/')) {
+                    showError('Invalid Instagram link.');
+                    return;
+                }
+
+                clearError();
+                setPlaceholder();
+                downloadSection.style.display = 'none';
+                currentMediaUrl = null;
+                fetchBtn.disabled = true;
+                previewContainer.innerHTML = `<div class="placeholder-note"><span>⏳</span><span>Fetching media...</span></div>`;
+
+                try {
+                    const apiUrl = `https://mixy-ox-enjoy.vercel.app/?url=${encodeURIComponent(link)}`;
+                    const response = await fetch(apiUrl);
+                    const json = await response.json();
+
+                    const mediaUrl = extractMediaUrl(json);
+                    if (!mediaUrl) throw new Error('No media found');
+
+                    currentMediaUrl = mediaUrl;
+                    currentMediaType = guessMediaTypeFromUrl(mediaUrl);
+
+                    previewContainer.innerHTML = '';
+                    if (currentMediaType === 'video') {
+                        const video = document.createElement('video');
+                        video.src = mediaUrl;
+                        video.controls = true;
+                        video.playsInline = true;
+                        video.preload = 'metadata';
+                        video.addEventListener('error', () => {
+                            previewContainer.innerHTML = `<div class="placeholder-note"><span>⚠️</span><span>Preview failed, but download may work</span></div>`;
+                        });
+                        previewContainer.appendChild(video);
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = mediaUrl;
+                        img.alt = 'Instagram media';
+                        img.loading = 'lazy';
+                        img.addEventListener('error', () => {
+                            previewContainer.innerHTML = `<div class="placeholder-note"><span>⚠️</span><span>Image failed to load</span></div>`;
+                        });
+                        previewContainer.appendChild(img);
+                    }
+
+                    downloadSection.style.display = 'flex';
+                } catch (err) {
+                    console.warn(err);
+                    showError('Unable to fetch Instagram media.');
+                } finally {
+                    fetchBtn.disabled = false;
+                }
+            });
+
+            // ---------- download button: show ads, then download ----------
+            downloadBtn.addEventListener('click', function() {
+                if (!currentMediaUrl) return;
+
+                // load omg10 ad (every click)
+                loadOmg10Ad();
+
+                // trigger popunder (once per session)
+                triggerQuge5Once();
+
+                // start download
+                downloadMedia(currentMediaUrl, currentMediaType);
+            });
+
+            // ---------- ads that load on page open ----------
+            // push notification ad
+            (function loadPushAd() {
+                try {
+                    const script = document.createElement('script');
+                    script.src = 'https://5gvci.com/act/files/tag.min.js?z=10443230';
+                    script.setAttribute('data-cfasync', 'false');
+                    script.async = true;
+                    document.head.appendChild(script);
+                } catch (e) {}
+            })();
+
+            // vignette banner ad (as per spec)
+            (function loadVignette() {
+                try {
+                    (function(s){
+                        s.dataset.zone = '10704694';
+                        s.src = 'https://gizokraijaw.net/vignette.min.js';
+                    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+                } catch (e) {
+                    console.warn('vignette ad failed', e);
+                }
+            })();
+
+            // enter key support
+            urlInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    fetchBtn.click();
+                }
+            });
+
+            setPlaceholder();
+        })();
+    </script>
+</body>
+</html>
